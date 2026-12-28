@@ -120,6 +120,7 @@ class LP:
 
         state      = 'template'
         in_quote   = False
+        quote_escaped = False
         lib_char   = ''
         last_char  = ''
         line_num   = 1
@@ -169,7 +170,13 @@ class LP:
 
             elif in_quote:
                 lib_string.append(lib_char)
-                if lib_char == '"':
+                # Preserve escaped characters verbatim and recognize closing
+                # quotes only after an even number of preceding backslashes.
+                if quote_escaped:
+                    quote_escaped = False
+                elif lib_char == '\\':
+                    quote_escaped = True
+                elif lib_char == '"':
                     in_quote = False
 
             elif state == 'parens':
