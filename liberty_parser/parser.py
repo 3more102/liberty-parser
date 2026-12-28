@@ -52,6 +52,37 @@ to_tmplt: Dict[str, str] = {
 from_tmplt: Dict[str, str] = {v: k for k, v in to_tmplt.items()}
 
 
+def _looks_like_liberty_text(value: str) -> bool:
+    """Distinguish inline syntax from a missing file path.
+
+    Existing files take precedence at the call site. Skip complete leading
+    comments before checking for an attribute or group; neither slash nor
+    the mere presence of whitespace proves that a string is a path.
+    """
+    pos = 0
+    had_comment = False
+    while True:
+        while pos < len(value) and value[pos].isspace():
+            pos += 1
+        if not value.startswith('/*', pos):
+            break
+        end = value.find('*/', pos + 2)
+        if end == -1:
+            return False
+        pos = end + 2
+        had_comment = True
+    if pos == len(value):
+        return had_comment
+
+    start = re.compile(r"[A-Za-z_]\w*\s*([(:])").match(value, pos)
+    if start is None:
+        return False
+    end = start.end()
+    if start.group(1) == ':':
+        return value.find(';', end) != -1
+    return value.find('{', end) != -1 or value.find(';', end) != -1
+
+
 # ---------------------------------------------------------------------------
 # Main class
 # ---------------------------------------------------------------------------
@@ -112,7 +143,10 @@ class LP:
                 raise IOError(f"Could not read file: {lib_input}") from exc
             lib_dict[to_dct['type']] = 'file'
             lib_dict[to_dct['filename']] = lib_input
-        elif lib_input.endswith('.lib') or os.sep in lib_input:
+        elif (
+            (lib_input.endswith('.lib') or os.sep in lib_input)
+            and not _looks_like_liberty_text(lib_input)
+        ):
             raise FileNotFoundError(f"File not found: {lib_input}")
         else:
             lib_reader = StringIO(lib_input)
