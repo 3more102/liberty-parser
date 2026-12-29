@@ -633,7 +633,7 @@ class LP:
         old_val = new_lp.lib_dict[to_dct[key]]
         new_lp.lib_dict[to_dct[key]] = re.sub(
             r'^(\s*"?\s*).*?(\s*"?\s*)$',
-            r'\g<1>' + str(new_val) + r'\g<2>',
+            lambda m: m.group(1) + str(new_val) + m.group(2),
             old_val,
         )
 
