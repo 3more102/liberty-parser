@@ -492,7 +492,7 @@ class LP:
 
     @staticmethod
     def _is_val_match(val_re: str, val_el: str) -> bool:
-        val_el = val_el.strip(' "')
+        val_el = val_el.strip(' \t"')
         if val_re == val_el:
             return True
         if val_re.startswith('{RE}') and re.search(val_re[4:], val_el):
@@ -505,7 +505,7 @@ class LP:
 
     def get_type(self) -> str:
         """Return this element's *type* string (stripped of surrounding whitespace/quotes)."""
-        return self.lib_dict[to_dct['type']].strip(' "')
+        return self.lib_dict[to_dct['type']].strip(' \t"')
 
     def get_val(self, nav_to: Optional[str] = None) -> Optional[str]:
         """Return the *value* (simple attr) or *name* (complex attr / block) of
@@ -526,9 +526,9 @@ class LP:
         if new_lp is None:
             return None
         if to_dct['value'] in new_lp.lib_dict:
-            return new_lp.lib_dict[to_dct['value']].strip(' "')
+            return new_lp.lib_dict[to_dct['value']].strip(' \t"')
         elif to_dct['name'] in new_lp.lib_dict:
-            return new_lp.lib_dict[to_dct['name']].strip(' "')
+            return new_lp.lib_dict[to_dct['name']].strip(' \t"')
         raise KeyError("Node has no 'value' or 'name' field to return.")
 
     def get_vals(self, nav_to: Optional[str] = None) -> Optional[List[str]]:
@@ -1006,7 +1006,7 @@ class LP:
             lp_cell = base.navigate_single('library', f'cell:{cell}')
             return [lp_pin.get_val() for lp_pin in lp_cell.navigate('{RE}pg_pin|pin')]
 
-        if self.lib_dict.get(to_dct['type'], '').strip(' "') == 'cell':
+        if self.lib_dict.get(to_dct['type'], '').strip(' \t"') == 'cell':
             return [lp_pin.get_val() for lp_pin in self.navigate('{RE}pg_pin|pin')]
 
         base = self.navigate_to_base()
