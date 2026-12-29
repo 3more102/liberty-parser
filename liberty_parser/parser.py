@@ -719,7 +719,7 @@ class LP:
             simple_value: Attribute value (e.g. ``"1ns"``).
             insert_ndx:   Position index, negative int, or ``"last"``.
         """
-        if insert_ndx == 'last' or (isinstance(insert_ndx, int) and insert_ndx < 0):
+        if insert_ndx == 'last' or isinstance(insert_ndx, int):
             insert_ndx = self._convert_index(insert_ndx)
         lp_block = LP({
             to_dct['name']:  str(simple_name) + ' ',
@@ -736,7 +736,7 @@ class LP:
             complex_name: Attribute name/value inside the parentheses.
             insert_ndx:   Position index, negative int, or ``"last"``.
         """
-        if insert_ndx == 'last' or (isinstance(insert_ndx, int) and insert_ndx < 0):
+        if insert_ndx == 'last' or isinstance(insert_ndx, int):
             insert_ndx = self._convert_index(insert_ndx)
         lp_block = LP({
             to_dct['type']:     complex_type,
@@ -758,7 +758,7 @@ class LP:
         """
         if isinstance(blocks_input, LP):
             raise TypeError("add_blocks() requires a file path or text string, not an LP object.")
-        if insert_ndx == 'last' or (isinstance(insert_ndx, int) and insert_ndx < 0):
+        if insert_ndx == 'last' or isinstance(insert_ndx, int):
             insert_ndx = self._convert_index(insert_ndx)
         lp_blocks = LP.parse_liberty(blocks_input)
         for ndx, lp_block in enumerate(lp_blocks[to_dct['elements']]):
@@ -776,7 +776,7 @@ class LP:
         """
         if not isinstance(lp_block, LP):
             raise TypeError("add_block() requires an LP object.")
-        if insert_ndx == 'last' or (isinstance(insert_ndx, int) and insert_ndx < 0):
+        if insert_ndx == 'last' or isinstance(insert_ndx, int):
             insert_ndx = self._convert_index(insert_ndx)
 
         self.lib_dict[to_dct['elements']].insert(insert_ndx, lp_block)
@@ -1104,14 +1104,20 @@ class LP:
                 elif item == 'E' + str(insert_ndx):
                     tmplt_items[i] = item + 'sn' + new_piece + 'E' + str(insert_ndx + 1)
                     inserted = True
-                else:
+                elif item[0] in ('s', 't'):
                     new_piece += item
+                else:
+                    # Only whitespace may be copied as indentation.
+                    new_piece = ''
             else:
                 if item.startswith('E'):
                     tmplt_items[i] = 'E' + str(int(item[1:]) + 1)
 
         if not inserted:
-            tmplt_items[-1] += 's2E' + str(insert_ndx) + 'sn' + new_piece
+            if tmplt_items:
+                tmplt_items[-1] += 's2E' + str(insert_ndx) + 'sn' + new_piece
+            else:
+                tmplt_items.append('E' + str(insert_ndx))
 
         self.lib_dict[to_dct['template']] = ''.join(tmplt_items)
 
@@ -1143,10 +1149,12 @@ class LP:
         self.lib_dict[to_dct['template']] = new_template
 
     def _convert_index(self, ndx: Any) -> int:
-        last_ndx = int(re.findall(r"E(\d+)", self.lib_dict[to_dct['template']])[-1])
+        count = len(self.lib_dict[to_dct['elements']])
         if ndx == 'last':
-            return last_ndx + 1
-        return last_ndx + int(ndx) + 1
+            return count
+        if ndx < 0:
+            ndx += count
+        return min(count, max(0, ndx))
 
     @staticmethod
     def _similar_blocks(block1: "LP", block2: "LP") -> bool:
