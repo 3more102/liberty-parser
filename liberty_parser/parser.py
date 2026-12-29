@@ -1004,16 +1004,16 @@ class LP:
         if cell is not None:
             base   = self.navigate_to_base()
             lp_cell = base.navigate_single('library', f'cell:{cell}')
-            return [lp_pin.get_val() for lp_pin in lp_cell.navigate('{RE}pg_pin|pin')]
+            return [lp_pin.get_val() for lp_pin in lp_cell.navigate('{RE}^(pg_pin|pin)$')]
 
         if self.lib_dict.get(to_dct['type'], '').strip(' "') == 'cell':
-            return [lp_pin.get_val() for lp_pin in self.navigate('{RE}pg_pin|pin')]
+            return [lp_pin.get_val() for lp_pin in self.navigate('{RE}^(pg_pin|pin)$')]
 
         base = self.navigate_to_base()
         pins: dict = {}
         for lp_cell in base.navigate('library', 'cell'):
             name = lp_cell.get_val()
-            pins[name] = [lp_pin.get_val() for lp_pin in lp_cell.navigate('{RE}pg_pin|pin')]
+            pins[name] = [lp_pin.get_val() for lp_pin in lp_cell.navigate('{RE}^(pg_pin|pin)$')]
         return pins
 
     # ------------------------------------------------------------------
