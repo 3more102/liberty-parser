@@ -18,6 +18,7 @@ Example::
 
 from __future__ import annotations
 
+import operator
 import os
 import re
 from io import StringIO
@@ -807,7 +808,15 @@ class LP:
                         If ``None``, removes *this* node from its parent.
         """
         if remove_ndx is not None:
-            del self.lib_dict[to_dct['elements']][remove_ndx]
+            elements = self.lib_dict[to_dct['elements']]
+            remove_ndx = operator.index(remove_ndx)
+            # Normalize before updating the template's nonnegative element
+            # indices, preserving Python's list bounds for negative indexes.
+            if remove_ndx < 0:
+                remove_ndx += len(elements)
+                if remove_ndx < 0:
+                    raise IndexError("list assignment index out of range")
+            del elements[remove_ndx]
             self._template_remove(remove_ndx)
         else:
             self.lib_dict['to_remove'] = True
