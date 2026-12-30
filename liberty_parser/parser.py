@@ -648,6 +648,7 @@ class LP:
 
         Raises:
             KeyError: If the target node has neither a *value* nor a *name* field.
+            ValueError: If replacement count differs from the existing value list.
         """
         nav_to   = None
         new_vals = arg1
@@ -664,6 +665,9 @@ class LP:
             raise KeyError("Node has no 'value' or 'name' field to set.")
 
         parts    = re.split(r"[\d\.e\-]+", new_lp.lib_dict[to_dct[key]])
+        new_vals = list(new_vals)
+        if len(new_vals) != len(parts) - 1:
+            raise ValueError("Replacement value list length must match the existing list")
         new_str  = ''
         for ndx, part in enumerate(parts):
             new_str += part
