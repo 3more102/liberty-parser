@@ -1072,11 +1072,16 @@ class LP:
 
     @staticmethod
     def _first_of_mult(complex_name: str) -> Optional[str]:
+        # The first argument may be unquoted even when later arguments
+        # contain quoted strings. Match from the start, preserving commas
+        # within quoted first arguments.
+        first = re.match(r'^\s*("(?:\\.|[^"\\])*"|[^,"]+?)\s*,', complex_name)
+        if first:
+            return first.group(1)
+        # Preserve the existing key convention for a single quoted argument.
         if '"' in complex_name:
             parts = re.findall(r'("[^"]*")', complex_name)
             return parts[0] if parts else None
-        if ',' in complex_name:
-            return complex_name.split(',')[0]
         return None
 
     @staticmethod
