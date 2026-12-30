@@ -350,3 +350,33 @@ class TestStringParsing:
         text = 'library (mini) { voltage_unit : "1V"; }'
         lib = LP(text)
         assert lib.lib_dict[to_dct['type']] == 'block'
+
+class TestCommentValueNavigation:
+    """Typed nodes with only a value (comments) must be navigable too."""
+
+    def test_type_value_comment(self, lib):
+        result = lib.navigate('library', 'comment:{RE}INV_X1')
+        assert len(result) == 1
+        assert is_comment(result[0])
+        assert 'INV_X1' in result[0].get_val()
+
+    def test_broad_type_filter_skips_nonmatching_comments(self, lib):
+        result = lib.navigate('library', '{RE}.*:INV_X1')
+        assert len(result) == 1
+        assert result[0].get_type() == 'cell'
+
+    def test_comment_value_no_match(self, lib):
+        assert lib.navigate('library', 'comment:nonexistent comment') == []
+
+    def test_comment_value_exact(self, lib):
+        comment = lib.navigate('library', 'comment')[0]
+        exact = comment.get_val()
+        assert lib.navigate_single('library', f'comment:{exact}').get_val() == exact
+
+    def test_comment_and_simple_and_complex_values(self, tmp_path):
+        path = tmp_path / 'fixture.lib'
+        path.write_text('library(test) {\n /* target */\n label : target;\n attr(target);\n cell(target) {}\n}')
+        lib = LP(str(path))
+        result = lib.navigate('library', '{RE}.*:{RE}target')
+        assert [e.get_val() for e in result] == ['/* target */', 'target', 'target', 'target']
+        assert lib.navigate_singles('library', 'comment:{RE}target').get_val() == '/* target */'

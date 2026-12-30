@@ -441,8 +441,14 @@ class LP:
                     if LP._is_val_match(attr1, element.lib_dict[to_dct['type']]):
                         if attr2 is None:
                             elements_filtered.append(element)
-                        elif LP._is_val_match(attr2, element.lib_dict[to_dct['name']]):
-                            elements_filtered.append(element)
+                        else:
+                            # Typed groups have a name, but comments have a
+                            # value instead. Both are valid filter targets.
+                            target = element.lib_dict.get(
+                                to_dct['name'], element.lib_dict.get(to_dct['value'])
+                            )
+                            if target is not None and LP._is_val_match(attr2, target):
+                                elements_filtered.append(element)
                 elif to_dct['name'] in element.lib_dict and LP._is_val_match(
                     attr1, element.lib_dict[to_dct['name']]
                 ):
