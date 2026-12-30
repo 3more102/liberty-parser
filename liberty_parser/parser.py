@@ -120,6 +120,8 @@ class LP:
 
         state      = 'template'
         in_quote   = False
+        parens_quote = False
+        parens_escape = False
         lib_char   = ''
         last_char  = ''
         line_num   = 1
@@ -173,12 +175,24 @@ class LP:
                     in_quote = False
 
             elif state == 'parens':
-                if lib_char == ')':
+                # A quoted argument may contain literal parentheses; preserve
+                # its original spelling and recognize escaped quotes locally.
+                if parens_quote:
+                    lib_string.append(lib_char)
+                    if parens_escape:
+                        parens_escape = False
+                    elif lib_char == '\\':
+                        parens_escape = True
+                    elif lib_char == '"':
+                        parens_quote = False
+                elif lib_char == ')':
                     lib_block.lib_dict[to_dct['name']] = ''.join(lib_string)
                     lib_string = []
                     state = 'complex'
                 else:
                     lib_string.append(lib_char)
+                    if lib_char == '"':
+                        parens_quote = True
 
             elif lib_char == ';':
                 if state == 'simple':
