@@ -118,6 +118,13 @@ class LP:
             lib_reader = StringIO(lib_input)
             lib_dict[to_dct['type']] = 'block'
 
+        try:
+            return LP._parse_stream(lib_reader, lib_dict)
+        finally:
+            lib_reader.close()
+
+    @staticmethod
+    def _parse_stream(lib_reader: Any, lib_dict: dict) -> dict:
         state      = 'template'
         in_quote   = False
         lib_char   = ''
@@ -272,7 +279,6 @@ class LP:
             else:
                 lib_string.append(lib_char)
 
-        lib_reader.close()
         return lib_dict
 
     # ------------------------------------------------------------------
@@ -335,8 +341,10 @@ class LP:
         except IOError as exc:
             raise IOError(f"Could not write file: {out_path}") from exc
 
-        LP._write_elements(self.lib_dict, lib_fh)
-        lib_fh.close()
+        try:
+            LP._write_elements(self.lib_dict, lib_fh)
+        finally:
+            lib_fh.close()
 
     @staticmethod
     def _write_elements(dict_to_write: dict, lib_fh: Any) -> None:

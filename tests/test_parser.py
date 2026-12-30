@@ -350,3 +350,56 @@ class TestStringParsing:
         text = 'library (mini) { voltage_unit : "1V"; }'
         lib = LP(text)
         assert lib.lib_dict[to_dct['type']] == 'block'
+
+@pytest.mark.parametrize("bad", [False, True])
+def test_parse_stream_closed_on_error(tmp_path, monkeypatch, bad):
+    import builtins
+    import liberty_parser.parser as parser
+    path = tmp_path / "sample.lib"
+    path.write_text("library(l) { a: 1; b: 2; }" if not bad
+                    else "library(l) { a: 1 b: 2; }")
+    streams = []
+    def tracked_open(*args, **kwargs):
+        stream = builtins.open(*args, **kwargs)
+        streams.append(stream)
+        return stream
+    monkeypatch.setattr(parser, "open", tracked_open, raising=False)
+    if bad:
+        with pytest.raises(SyntaxError):
+            LP(str(path))
+    else:
+        assert LP(str(path)).navigate_single("library").get_val() == "l"
+    try:
+        assert len(streams) == 1
+        assert streams[0].closed
+    finally:
+        for stream in streams:
+            stream.close()
+
+@pytest.mark.parametrize("bad", [False, True])
+def test_write_stream_closed_on_error(tmp_path, monkeypatch, bad):
+    import builtins
+    import liberty_parser.parser as parser
+    from liberty_parser.parser import to_dct
+    path = tmp_path / "sample.lib"
+    path.write_text("library(l) { a: 1; }")
+    lib = LP(str(path))
+    if bad:
+        lib.lib_dict[to_dct["template"]] = "Z"
+    streams = []
+    def tracked_open(*args, **kwargs):
+        stream = builtins.open(*args, **kwargs)
+        streams.append(stream)
+        return stream
+    monkeypatch.setattr(parser, "open", tracked_open, raising=False)
+    try:
+        if bad:
+            with pytest.raises(ValueError):
+                lib.write_liberty(str(tmp_path / "out.lib"))
+        else:
+            lib.write_liberty(str(tmp_path / "out.lib"))
+        assert len(streams) == 1
+        assert streams[0].closed
+    finally:
+        for stream in streams:
+            stream.close()
