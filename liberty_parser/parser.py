@@ -52,6 +52,10 @@ to_tmplt: Dict[str, str] = {
 from_tmplt: Dict[str, str] = {v: k for k, v in to_tmplt.items()}
 
 
+# Match complete signed decimal/scientific values in numeric lookup tables.
+_NUMERIC_TOKEN_RE = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
 # ---------------------------------------------------------------------------
 # Main class
 # ---------------------------------------------------------------------------
@@ -663,7 +667,7 @@ class LP:
         else:
             raise KeyError("Node has no 'value' or 'name' field to set.")
 
-        parts    = re.split(r"[\d\.e\-]+", new_lp.lib_dict[to_dct[key]])
+        parts    = _NUMERIC_TOKEN_RE.split(new_lp.lib_dict[to_dct[key]])
         new_str  = ''
         for ndx, part in enumerate(parts):
             new_str += part
@@ -699,7 +703,7 @@ class LP:
             raise KeyError("Node has no 'value' or 'name' field to set.")
 
         flat  = [item for row in new_lu_matrix for item in row]
-        parts = re.split(r"[\d\.e\-]+", new_lp.lib_dict[to_dct[key]])
+        parts = _NUMERIC_TOKEN_RE.split(new_lp.lib_dict[to_dct[key]])
         new_str = ''
         for ndx, part in enumerate(parts):
             new_str += part
