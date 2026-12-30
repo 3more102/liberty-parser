@@ -810,10 +810,9 @@ class LP:
             del self.lib_dict[to_dct['elements']][remove_ndx]
             self._template_remove(remove_ndx)
         else:
-            self.lib_dict['to_remove'] = True
             parent = LP(self.lib_dict[to_dct['parent']])
-            for ndx in range(len(parent.lib_dict[to_dct['elements']])):
-                if 'to_remove' in parent.lib_dict[to_dct['elements']][ndx].lib_dict:
+            for ndx, element in enumerate(parent.lib_dict[to_dct['elements']]):
+                if element.lib_dict is self.lib_dict:
                     del parent.lib_dict[to_dct['elements']][ndx]
                     parent._template_remove(ndx)
                     break
