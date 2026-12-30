@@ -836,6 +836,18 @@ class LP:
         block = self.lib_dict[to_dct['elements']].pop(from_index)
         self.lib_dict[to_dct['elements']].insert(to_index, block)
 
+    @staticmethod
+    def _copy_merge_element(element: "LP", parent: dict) -> "LP":
+        """Clone a parsed subtree without following its source parent pointers."""
+        copied = element.lib_dict.copy()
+        copied[to_dct['parent']] = parent
+        if to_dct['elements'] in copied:
+            copied[to_dct['elements']] = [
+                LP._copy_merge_element(child, copied)
+                for child in element.lib_dict[to_dct['elements']]
+            ]
+        return LP(copied)
+
     def merge_blocks(self, blocks_input: Any) -> None:
         """Merge elements from another Liberty block into this one.
 
@@ -910,7 +922,7 @@ class LP:
                     ndx = last_ndx['comment']
                     if ndx == -1: ndx = last_ndx['simple']
                     if ndx == -1: ndx = last_ndx['complex']
-                    self.add_block(element, insert_ndx=ndx + 1)
+                    self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                     LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
 
             elif is_simple_attribute(element):
@@ -922,7 +934,7 @@ class LP:
                     )
                 else:
                     ndx = last_ndx['simple']
-                    self.add_block(element, insert_ndx=ndx + 1)
+                    self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                     LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
 
             elif is_complex_attribute(element):
@@ -937,7 +949,7 @@ class LP:
                         )
                     else:
                         ndx = last_ndx['complex']
-                        self.add_block(element, insert_ndx=ndx + 1)
+                        self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                         LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
                 else:
                     if tag in merge_with['complex_sngl']:
@@ -947,7 +959,7 @@ class LP:
                         )
                     else:
                         ndx = last_ndx['complex']
-                        self.add_block(element, insert_ndx=ndx + 1)
+                        self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                         LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
                     merge_with['complex_sngl'][tag] = ndx
 
@@ -961,17 +973,17 @@ class LP:
                         None,
                     )
                     if duplicate is None:
-                        self.add_block(element, insert_ndx=ndx + 1)
+                        self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                         LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
                     else:
-                        self.lib_dict[to_dct['elements']][duplicate] = element
+                        self.lib_dict[to_dct['elements']][duplicate] = self._copy_merge_element(element, self.lib_dict)
                 else:
                     full_tag = f"{tag}__{name}"
                     if full_tag in merge_with['block']:
                         ndx = merge_with['block'][full_tag]
                         LP.merge_blocks(self.lib_dict[to_dct['elements']][ndx], element)
                     else:
-                        self.add_block(element, insert_ndx=ndx + 1)
+                        self.add_block(self._copy_merge_element(element, self.lib_dict), insert_ndx=ndx + 1)
                         LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
 
     # ------------------------------------------------------------------
