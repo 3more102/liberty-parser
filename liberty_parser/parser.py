@@ -581,7 +581,9 @@ class LP:
     def map_LU_indexes(self) -> dict:
         """Build a transition/load index mapping from all ``*_template`` blocks.
 
-        Assumes that ``variable_*`` attributes containing ``tran``/``time``
+        On a library node, includes only its own templates; on a root node,
+        searches its library children. Assumes that ``variable_*`` attributes
+        containing ``tran``/``time``
         correspond to transition indexes, and those containing ``cap``/``load``
         correspond to load (capacitance) indexes.
 
@@ -589,7 +591,11 @@ class LP:
             Dict mapping template name → ``{"tran": var_num, "cap": var_num}``.
         """
         lu_indexes: dict = {}
-        for lu_tmpl in self.navigate('library', '{RE}_template$'):
+        if self.lib_dict.get(to_dct['type'], '').strip() == 'library':
+            templates = self.navigate('{RE}_template$')
+        else:
+            templates = self.navigate('library', '{RE}_template$')
+        for lu_tmpl in templates:
             name = lu_tmpl.get_val()
             lu_indexes[name] = {}
             for var in lu_tmpl.navigate('{RE}^variable'):
