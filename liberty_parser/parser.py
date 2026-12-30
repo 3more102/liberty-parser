@@ -46,6 +46,7 @@ to_tmplt: Dict[str, str] = {
     ' ':   's',
     "\t":  't',
     "\n":  'n',
+    "\r":  'r',
     '{':   'B',
 }
 
@@ -107,7 +108,7 @@ class LP:
 
         if os.path.isfile(lib_input):
             try:
-                lib_reader = open(lib_input, 'r')
+                lib_reader = open(lib_input, 'r', newline='')
             except IOError as exc:
                 raise IOError(f"Could not read file: {lib_input}") from exc
             lib_dict[to_dct['type']] = 'file'
@@ -142,7 +143,7 @@ class LP:
 
             # ---- template state: collect whitespace ----
             if state == 'template':
-                if lib_char in (' ', "\t", "\n"):
+                if lib_char in (' ', "\t", "\n", "\r"):
                     lib_string.append(lib_char)
                     continue
                 else:
@@ -331,7 +332,7 @@ class LP:
         if (to_dct['type'] not in self.lib_dict) or (self.lib_dict[to_dct['type']] != 'file'):
             raise ValueError("write_liberty() requires an LP object parsed from a file.")
         try:
-            lib_fh = open(out_path, 'w')
+            lib_fh = open(out_path, 'w', newline='')
         except IOError as exc:
             raise IOError(f"Could not write file: {out_path}") from exc
 
