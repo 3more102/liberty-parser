@@ -683,6 +683,7 @@ class LP:
 
         Raises:
             KeyError: If the target node has neither a *value* nor a *name* field.
+            ValueError: If the new matrix row lengths do not match the existing table.
         """
         nav_to        = None
         new_lu_matrix = arg1
@@ -698,7 +699,11 @@ class LP:
         else:
             raise KeyError("Node has no 'value' or 'name' field to set.")
 
-        flat  = [item for row in new_lu_matrix for item in row]
+        rows = [list(row) for row in new_lu_matrix]
+        expected_shape = [len(row) for row in new_lp.get_LU_matrix()]
+        if [len(row) for row in rows] != expected_shape:
+            raise ValueError("Lookup-table matrix shape must match the existing rows")
+        flat  = [item for row in rows for item in row]
         parts = re.split(r"[\d\.e\-]+", new_lp.lib_dict[to_dct[key]])
         new_str = ''
         for ndx, part in enumerate(parts):
