@@ -724,6 +724,7 @@ class LP:
         lp_block = LP({
             to_dct['name']:  str(simple_name) + ' ',
             to_dct['value']: ' ' + str(simple_value) + ' ',
+            to_dct['parent']: self.lib_dict,
         })
         self.lib_dict[to_dct['elements']].insert(insert_ndx, lp_block)
         self._template_insert(insert_ndx)
@@ -742,6 +743,7 @@ class LP:
             to_dct['type']:     complex_type,
             to_dct['name']:     complex_name,
             to_dct['template']: '',
+            to_dct['parent']: self.lib_dict,
         })
         self.lib_dict[to_dct['elements']].insert(insert_ndx, lp_block)
         self._template_insert(insert_ndx)
@@ -763,6 +765,8 @@ class LP:
         lp_blocks = LP.parse_liberty(blocks_input)
         for ndx, lp_block in enumerate(lp_blocks[to_dct['elements']]):
             self.add_block(lp_block, insert_ndx=insert_ndx + ndx)
+            # The newly parsed element now belongs to this destination.
+            lp_block.lib_dict[to_dct['parent']] = self.lib_dict
 
     def add_block(self, lp_block: "LP", insert_ndx: Any = 0) -> None:
         """Insert an existing LP block element into this block.
