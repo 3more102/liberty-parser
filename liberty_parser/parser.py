@@ -833,8 +833,14 @@ class LP:
             raise IndexError(f"from_index {from_index} > max index {max_index}")
         if to_index > max_index:
             raise IndexError(f"to_index {to_index} > max index {max_index}")
-        block = self.lib_dict[to_dct['elements']].pop(from_index)
-        self.lib_dict[to_dct['elements']].insert(to_index, block)
+        # Insertion can still reject the destination (e.g. a non-integer
+        # or an index outside Py_ssize_t). Stage both operations before
+        # committing so an invalid move cannot lose the popped element.
+        elements = self.lib_dict[to_dct['elements']]
+        moved = list(elements)
+        block = moved.pop(from_index)
+        moved.insert(to_index, block)
+        elements[:] = moved
 
     def merge_blocks(self, blocks_input: Any) -> None:
         """Merge elements from another Liberty block into this one.
