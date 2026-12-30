@@ -397,6 +397,8 @@ class LP:
         """Return all LP objects matching a sequence of hierarchical filters.
 
         Each positional argument is a filter for the next hierarchy level.
+        When starting from a leaf, the first filter searches its parent block
+        (relative lookup); a leaf matched by any filter has no child level.
         A filter may be:
 
         * ``"type"`` — match elements whose *type* equals the string.
@@ -430,7 +432,10 @@ class LP:
             for element in elements_filtered:
                 if to_dct['elements'] in element.lib_dict:
                     elements_to_filter.extend(element.lib_dict[to_dct['elements']])
-                else:
+                elif ndx == 0:
+                    # Preserve relative lookup from a leaf passed as the
+                    # starting LP, but a leaf matched during descent has no
+                    # children. Do not treat its siblings as the next level.
                     elements_to_filter.extend(
                         element.lib_dict[to_dct['parent']][to_dct['elements']]
                     )
