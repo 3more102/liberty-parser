@@ -867,17 +867,17 @@ class LP:
                 last_ndx['comment'] = ndx
 
             elif is_simple_attribute(element):
-                tag = element.lib_dict[to_dct['name']]
+                tag = element.lib_dict[to_dct['name']].strip()
                 if tag in merge_with['simple']:
                     raise ValueError(f"Duplicate simple attribute: {tag!r}")
                 merge_with['simple'][tag] = ndx
                 last_ndx['simple'] = ndx
 
             elif is_complex_attribute(element):
-                tag       = element.lib_dict[to_dct['type']]
+                tag       = element.lib_dict[to_dct['type']].strip()
                 first_val = LP._first_of_mult(element.lib_dict[to_dct['name']])
                 if first_val and tag != 'values':
-                    full_tag = f"{tag}__{first_val}"
+                    full_tag = f"{tag}__{first_val.strip()}"
                     if full_tag in merge_with['complex_mult']:
                         raise ValueError(f"Duplicate complex attribute: {full_tag!r}")
                     merge_with['complex_mult'][full_tag] = ndx
@@ -888,8 +888,8 @@ class LP:
                 last_ndx['complex'] = ndx
 
             elif is_block(element):
-                tag  = element.lib_dict[to_dct['type']]
-                name = element.lib_dict[to_dct['name']]
+                tag  = element.lib_dict[to_dct['type']].strip()
+                name = element.lib_dict[to_dct['name']].strip()
                 last_ndx['block'][tag] = ndx
                 last_ndx['block'][None] = ndx
                 if name == '':
@@ -914,7 +914,7 @@ class LP:
                     LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
 
             elif is_simple_attribute(element):
-                tag = element.lib_dict[to_dct['name']]
+                tag = element.lib_dict[to_dct['name']].strip()
                 if tag in merge_with['simple']:
                     ndx = merge_with['simple'][tag]
                     self.lib_dict[to_dct['elements']][ndx].lib_dict[to_dct['value']] = (
@@ -926,10 +926,10 @@ class LP:
                     LP._update_ndxs(last_ndx, none_blocks, merge_with, ndx)
 
             elif is_complex_attribute(element):
-                tag       = element.lib_dict[to_dct['type']]
+                tag       = element.lib_dict[to_dct['type']].strip()
                 first_val = LP._first_of_mult(element.lib_dict[to_dct['name']])
                 if first_val and tag != 'values':
-                    full_tag = f"{tag}__{first_val}"
+                    full_tag = f"{tag}__{first_val.strip()}"
                     if full_tag in merge_with['complex_mult']:
                         ndx = merge_with['complex_mult'][full_tag]
                         self.lib_dict[to_dct['elements']][ndx].lib_dict[to_dct['name']] = (
@@ -952,8 +952,8 @@ class LP:
                     merge_with['complex_sngl'][tag] = ndx
 
             elif is_block(element):
-                tag  = element.lib_dict[to_dct['type']]
-                name = element.lib_dict[to_dct['name']]
+                tag  = element.lib_dict[to_dct['type']].strip()
+                name = element.lib_dict[to_dct['name']].strip()
                 ndx  = last_ndx['block'].get(tag, last_ndx['block'][None])
                 if name == '':
                     duplicate = next(
